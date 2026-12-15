@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{.Values.name}}
+  labels:
+    app: {{.Values.name}}
+spec:
+  replicas: {{.Values.replicas}}
+  selector:
+    matchLabels:
+      app: {{.Values.name}}
+  template:
+    metadata:
+      labels:
+        app: {{.Values.name}}
+    spec:
+      # Without this the kubelet never reads the Secret and the pull
+      # falls back to anonymous, which hides the bug under test.
+      imagePullSecrets:
+        - name: {{.Values.pullSecretName}}
+      containers:
+        - name: {{.Values.name}}
+          image: {{.Values.image}}
+          # Always, so a cached layer can't mask an auth failure.
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
